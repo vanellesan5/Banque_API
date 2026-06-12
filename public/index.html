@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banque  — Espace comptes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark">B304</span>
+      <div class="brand__text">
+        <span class="brand__name">Banque ICT304</span>
+        <span class="brand__tag">Registre des comptes</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav__item is-active" data-view="dashboard">
+        <span class="nav__num">01</span> Comptes
+      </button>
+      <button class="nav__item" data-view="new-account">
+        <span class="nav__num">02</span> Ouvrir un compte
+      </button>
+    </nav>
+
+    <div class="sidebar__summary" id="globalSummary">
+      <span class="summary__label">Comptes enregistrés</span>
+      <span class="summary__value" id="summaryTotal">—</span>
+    </div>
+
+    <div class="sidebar__foot">
+      <p>Connecté à <code id="apiBase">/api</code></p>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <!-- ---------- VIEW: DASHBOARD ---------- -->
+    <section class="view is-active" id="view-dashboard">
+      <header class="view__header">
+        <div>
+          <p class="eyebrow">Vue d'ensemble</p>
+          <h1>Comptes &amp; mouvements</h1>
+        </div>
+        <div class="filters">
+          <label class="field field--inline">
+            <span>Statut</span>
+            <select id="filterStatut">
+              <option value="">Tous</option>
+              <option value="actif">Actif</option>
+              <option value="suspendu">Suspendu</option>
+              <option value="ferme">Fermé</option>
+            </select>
+          </label>
+          <label class="field field--inline">
+            <span>Type</span>
+            <select id="filterType">
+              <option value="">Tous</option>
+              <option value="courant">Courant</option>
+              <option value="epargne">Épargne</option>
+              <option value="professionnel">Professionnel</option>
+            </select>
+          </label>
+          <button class="btn btn--ghost" id="refreshBtn">Actualiser</button>
+        </div>
+      </header>
+
+      <div id="dashboardAlert" class="alert" hidden></div>
+
+      <div class="ledger" id="comptesList">
+        <!-- account rows injected here -->
+      </div>
+
+      <p class="empty-state" id="emptyState" hidden>
+        Aucun compte ne correspond à ces critères.
+        <button class="link" data-view="new-account">Ouvrir le premier compte →</button>
+      </p>
+    </section>
+
+    <!-- ---------- VIEW: NEW ACCOUNT ---------- -->
+    <section class="view" id="view-new-account">
+      <header class="view__header">
+        <div>
+          <p class="eyebrow">Souscription</p>
+          <h1>Ouvrir un nouveau compte</h1>
+        </div>
+      </header>
+
+      <form class="card form" id="newAccountForm">
+        <div class="form__grid">
+          <label class="field">
+            <span>Titulaire du compte</span>
+            <input type="text" name="titulaire" placeholder="Nom et prénom" required minlength="2">
+          </label>
+
+          <label class="field">
+            <span>Type de compte</span>
+            <select name="type">
+              <option value="courant">Compte Courant</option>
+              <option value="epargne">Compte Épargne</option>
+              <option value="professionnel">Compte Professionnel</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Devise</span>
+            <select name="devise">
+              <option value="XAF">XAF — Franc CFA</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="USD">USD — Dollar américain</option>
+              <option value="GBP">GBP — Livre sterling</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Dépôt initial (optionnel)</span>
+            <input type="number" name="depot_initial" min="0" step="0.01" placeholder="0.00">
+          </label>
+        </div>
+
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary">Créer le compte</button>
+          <span class="form__msg" id="newAccountMsg"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- ---------- VIEW: ACCOUNT DETAIL ---------- -->
+    <section class="view" id="view-detail">
+      <header class="view__header view__header--detail">
+        <div>
+          <button class="link link--back" data-view="dashboard">← Tous les comptes</button>
+          <h1 id="detailTitulaire">—</h1>
+          <p class="detail__meta" id="detailMeta">—</p>
+        </div>
+        <span class="status-pill" id="detailStatut">—</span>
+      </header>
+
+      <div class="hero">
+        <div class="hero__balance">
+          <span class="hero__label">Solde disponible</span>
+          <span class="hero__amount"><span id="detailSolde">0.00</span> <span class="hero__currency" id="detailDevise">XAF</span></span>
+          <span class="hero__id">N° de compte — <code id="detailId">—</code></span>
+        </div>
+
+        <div class="hero__actions">
+          <form class="op-form" id="depotForm" data-kind="depot">
+            <h3>Dépôt</h3>
+            <label class="field">
+              <span>Montant</span>
+              <input type="number" name="montant" min="1" step="0.01" required placeholder="0.00">
+            </label>
+            <label class="field">
+              <span>Libellé (optionnel)</span>
+              <input type="text" name="description" placeholder="Dépôt">
+            </label>
+            <button type="submit" class="btn btn--success">Créditer le compte</button>
+          </form>
+
+          <form class="op-form" id="retraitForm" data-kind="retrait">
+            <h3>Retrait</h3>
+            <label class="field">
+              <span>Montant</span>
+              <input type="number" name="montant" min="1" step="0.01" required placeholder="0.00">
+            </label>
+            <label class="field">
+              <span>Libellé (optionnel)</span>
+              <input type="text" name="description" placeholder="Retrait">
+            </label>
+            <button type="submit" class="btn btn--danger">Débiter le compte</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="op-msg" id="opMsg" hidden></div>
+
+      <div class="history">
+        <div class="history__header">
+          <h2>Historique des opérations</h2>
+          <select id="historyFilter">
+            <option value="">Toutes les opérations</option>
+            <option value="depot">Dépôts uniquement</option>
+            <option value="retrait">Retraits uniquement</option>
+          </select>
+        </div>
+
+        <table class="register" id="historyTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Opération</th>
+              <th>Libellé</th>
+              <th class="num">Montant</th>
+              <th class="num">Solde avant</th>
+              <th class="num">Solde après</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <!-- rows injected here -->
+          </tbody>
+        </table>
+        <p class="empty-state" id="historyEmpty" hidden>Aucune opération enregistrée pour le moment.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "banque-api",
+  "version": "1.0.0",
+  "description": "API REST de gestion des comptes bancaires, depots, retraits et historique des transactions (traduit de Django/DRF vers Node.js/Express).",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "sequelize": "^6.37.3",
+    "sqlite3": "^5.1.7",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^9.0.1",
+    "vitest": "^4.1.8"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
